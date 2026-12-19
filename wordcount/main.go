@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strings"
 )
 
 func main() {
@@ -21,9 +20,10 @@ func main() {
 	}
 	scanner := bufio.NewScanner(file)
 	var wordCount int
+
+	scanner.Split(bufio.ScanWords)
 	for scanner.Scan() {
-		words := strings.Fields(scanner.Text())
-		wordCount += len(words)
+		wordCount++
 	}
 
 	if scanner.Err() != nil {
