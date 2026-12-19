@@ -13,23 +13,31 @@ func main() {
 		os.Exit(1)
 	}
 
-	file, err := os.Open(os.Args[1])
+	for _, filename := range os.Args[1:] {
+		wordCount, err := countWords(filename)
+		if err != nil {
+			log.Println(err)
+			os.Exit(1)
+		}
+		fmt.Printf("Found %d words in %s\n", wordCount, filename)
+	}
+}
+
+func countWords(filename string) (int, error) {
+	file, err := os.Open(filename)
 	if err != nil {
 		log.Println(err)
-		os.Exit(1)
+		return 0, err
 	}
 	scanner := bufio.NewScanner(file)
-	var wordCount int
-
 	scanner.Split(bufio.ScanWords)
+	var wordCount int
 	for scanner.Scan() {
 		wordCount++
 	}
-
 	if scanner.Err() != nil {
 		log.Println(scanner.Err())
-		os.Exit(1)
+		return 0, scanner.Err()
 	}
-
-	fmt.Printf("Found %d words", wordCount)
+	return wordCount, nil
 }
