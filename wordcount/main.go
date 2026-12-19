@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"log"
 	"os"
@@ -12,13 +13,23 @@ func main() {
 		log.Println("need to provide filename!")
 		os.Exit(1)
 	}
-	fmt.Println(os.Args)
-	fileContents, err := os.ReadFile(os.Args[1])
+
+	file, err := os.Open(os.Args[1])
 	if err != nil {
 		log.Println(err)
 		os.Exit(1)
 	}
+	scanner := bufio.NewScanner(file)
+	var wordCount int
+	for scanner.Scan() {
+		words := strings.Fields(scanner.Text())
+		wordCount += len(words)
+	}
 
-	words := strings.Fields(string(fileContents))
-	fmt.Printf("Found %d words", len(words))
+	if scanner.Err() != nil {
+		log.Println(scanner.Err())
+		os.Exit(1)
+	}
+
+	fmt.Printf("Found %d words", wordCount)
 }
